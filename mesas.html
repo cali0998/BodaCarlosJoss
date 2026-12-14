@@ -45,7 +45,7 @@
     }
 
     .card-header {
-      display: flex; justify-content: space-between; align-items: flex-end;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 15px; flex-wrap: wrap;
       margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05);
       flex-shrink: 0;
     }
@@ -55,14 +55,24 @@
     h1 { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--gold); margin: 0; font-weight: 600; line-height: 1.2; }
     #connection-status { font-size: 11px; opacity: 0.6; letter-spacing: 1px; font-weight: 300; margin-top: 5px; text-transform: uppercase;}
 
+    .header-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
     .btn-action {
       display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      height: 50px; padding: 0 25px; border-radius: 18px; font-weight: 600; text-transform: uppercase;
+      height: 50px; padding: 0 22px; border-radius: 18px; font-weight: 600; text-transform: uppercase;
       cursor: pointer; border: none; transition: all 0.3s ease;
       font-size: 11px; letter-spacing: 1.5px; color: white;
     }
     .btn-primary { background: var(--gold); color: #111; }
     .btn-primary:active { background: var(--gold-dark); transform: scale(0.97); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: rgba(197, 157, 95, 0.16); }
+    .btn-secondary:active { transform: scale(0.97); }
 
     .btn-add-table {
       position: absolute; bottom: 35px; right: 35px;
@@ -167,7 +177,7 @@
       touch-action: none; user-select: none;
     }
     
-    .table-header input { background: transparent; border: none; color: var(--text); font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 600; width: 60%; outline: none; pointer-events: auto; letter-spacing: 0.5px; }
+    .table-header input { background: transparent; border: none; color: var(--text); font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 600; width: 75%; outline: none; pointer-events: auto; letter-spacing: 0.5px; }
     
     .table-controls { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); }
     .btn-delete { background: rgba(239, 154, 154, 0.1); border: none; color: var(--status-decl); width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; }
@@ -180,6 +190,90 @@
       text-align: center; padding: 12px; font-size: 0.75rem; font-weight: 600; 
       color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.2);
       border-radius: 0 0 18px 18px; letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    /* Modal de lista compartible */
+    .list-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .list-modal-backdrop.open { display: flex; }
+
+    .list-modal-box {
+      background: #141b17;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+    }
+
+    .list-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .list-modal-header h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      font-size: 1.4rem;
+    }
+    .list-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 28px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 6px;
+    }
+
+    .list-options {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .list-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    #list-output {
+      width: 100%;
+      min-height: 260px;
+      max-height: 45vh;
+      resize: vertical;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .list-modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
     }
 
     .loader { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid var(--gold); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; margin: 20px auto; }
@@ -205,10 +299,15 @@
       <div id="connection-status">Sincronizando base de datos...</div>
     </div>
     
-    <button class="btn-action btn-primary" id="btn-save-layout" onclick="saveLayout()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      Guardar Cambios
-    </button>
+    <div class="header-actions">
+      <button class="btn-action btn-secondary" type="button" onclick="openListModal()">
+        📋 Ver / Compartir Lista
+      </button>
+      <button class="btn-action btn-primary" id="btn-save-layout" onclick="saveLayout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Guardar Cambios
+      </button>
+    </div>
   </div>
 
   <div class="dashboard-body">
@@ -262,6 +361,29 @@
 
 </div>
 
+<!-- Modal para ver, copiar o compartir el orden de mesas -->
+<div class="list-modal-backdrop" id="list-modal" onclick="if(event.target===this) closeListModal()">
+  <div class="list-modal-box">
+    <div class="list-modal-header">
+      <h3>Lista de Mesas (Orden Actual)</h3>
+      <button type="button" class="list-close-btn" onclick="closeListModal()" aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="list-options">
+      <label><input type="checkbox" id="opt-include-passes" checked onchange="refreshListText()"> Mostrar pases</label>
+      <label><input type="checkbox" id="opt-include-status" onchange="refreshListText()"> Mostrar estado</label>
+      <label><input type="checkbox" id="opt-include-unseated" onchange="refreshListText()"> Incluir "Por acomodar"</label>
+    </div>
+
+    <textarea id="list-output" readonly></textarea>
+
+    <div class="list-modal-actions">
+      <button type="button" class="btn-action btn-secondary" onclick="copyListText()">📋 Copiar Lista</button>
+      <button type="button" class="btn-action btn-primary" onclick="shareListText()">📤 Compartir</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SUPABASE_URL = 'https://kuwtppqumrhdnveaocgt.supabase.co';
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1d3RwcHF1bXJoZG52ZWFvY2d0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5MDU1ODUsImV4cCI6MjA5MDQ4MTU4NX0.jj5QIOAQ4RVSMRm_syaMXvaIURoqJD2KerOhr848WSw';
@@ -276,7 +398,7 @@
     const tableHTML = `
       <div class="table-card" id="card-${tableId}" onclick="handleZoneClick(event, 'seats-${tableId}')">
         <div class="table-header">
-          <input type="text" value="${name}" id="name-${tableId}" ${isNovios ? 'readonly' : ''} onclick="event.stopPropagation()">
+          <input type="text" value="${name}" id="name-${tableId}" ${isNovios ? 'readonly' : ''} onclick="event.stopPropagation()" oninput="if(document.getElementById('list-modal').classList.contains('open')) refreshListText()">
           <div class="table-controls">
             <button class="btn-delete" ${hideDelete} onclick="event.stopPropagation(); removeTable('${tableId}')" title="Eliminar Mesa">×</button>
           </div>
@@ -297,16 +419,13 @@
   }
 
   function initFloorPlan() {
-    // Mesa de novios arriba
     document.getElementById('slot-novios').innerHTML = '';
     createTableHTML('🤵 Carlos & Joselyn 👰', 'mesa-novios', 'slot-novios');
 
-    // Columna Izquierda: 1, 3, 5, 7
     [1, 3, 5, 7].forEach(num => {
       createTableHTML(`Mesa ${num}`, `mesa-${num}`, `slot-mesa-${num}`);
     });
 
-    // Columna Derecha: 2, 4, 6, 8
     [2, 4, 6, 8].forEach(num => {
       createTableHTML(`Mesa ${num}`, `mesa-${num}`, `slot-mesa-${num}`);
     });
@@ -357,19 +476,23 @@
       invitados.forEach(invitado => {
         const estadoActual = (invitado.estado || "").toLowerCase().trim();
         let statusClass = 'status-pendiente'; 
+        let statusLabel = 'Pendiente';
         let isSelectable = true;
 
-        if (estadoActual === 'confirmado' || estadoActual === 'si') statusClass = 'status-confirmado';
-        else if (estadoActual === 'declinado' || estadoActual === 'no') {
-            statusClass = 'status-declinado';
-            isSelectable = false; 
+        if (estadoActual === 'confirmado' || estadoActual === 'si') {
+          statusClass = 'status-confirmado';
+          statusLabel = 'Confirmado';
+        } else if (estadoActual === 'declinado' || estadoActual === 'no') {
+          statusClass = 'status-declinado';
+          statusLabel = 'Declinado';
+          isSelectable = false; 
         }
 
         const pases = parseInt(invitado.pases) || 1;
         const uniqueId = `guest-${invitado.id}`;
         
         const guestHTML = `
-          <div class="guest ${statusClass}" id="${uniqueId}" data-db-id="${invitado.id}" data-passes="${pases}" onclick="handleGuestClick(event, this, ${isSelectable})">
+          <div class="guest ${statusClass}" id="${uniqueId}" data-db-id="${invitado.id}" data-passes="${pases}" data-status-label="${statusLabel}" onclick="handleGuestClick(event, this, ${isSelectable})">
             <div class="guest-info">
               <span class="guest-name">${invitado.nombre}</span>
               <span class="guest-passes">Pases: ${pases}</span>
@@ -473,6 +596,113 @@
        let num = card.id.replace('card-mesa-', '');
        updateCounter(`mesa-${num}`);
     });
+  }
+
+  // --- GENERAR, COPIAR Y COMPARTIR LISTA EN ORDEN ---
+  function buildOrderedTablesListText() {
+    const showPasses = document.getElementById('opt-include-passes').checked;
+    const showStatus = document.getElementById('opt-include-status').checked;
+    const includeUnseated = document.getElementById('opt-include-unseated').checked;
+
+    const tableCards = Array.from(document.querySelectorAll('.table-card'));
+    const lines = ['CARLOS & JOSELYN • 19 DICIEMBRE 2026', 'DISTRIBUCIÓN DE MESAS', ''];
+
+    let totalSeatedPeople = 0;
+
+    tableCards.forEach(card => {
+      const tableId = card.id.replace('card-', '');
+      const inputEl = document.getElementById(`name-${tableId}`);
+      const tableName = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : tableId;
+      const seatsZone = document.getElementById(`seats-${tableId}`);
+      const guestEls = seatsZone ? Array.from(seatsZone.querySelectorAll('.guest')) : [];
+
+      let tablePeople = 0;
+      lines.push(`▪ ${tableName}`);
+
+      if (guestEls.length === 0) {
+        lines.push('  (Sin invitados asignados)');
+      } else {
+        guestEls.forEach((g, idx) => {
+          const name = (g.querySelector('.guest-name')?.textContent || '').trim();
+          const passes = parseInt(g.dataset.passes) || 1;
+          const status = g.dataset.statusLabel || '';
+          tablePeople += passes;
+
+          let detail = '';
+          if (showPasses) detail += ` (${passes} ${passes === 1 ? 'pase' : 'pases'})`;
+          if (showStatus && status) detail += ` [${status}]`;
+
+          lines.push(`  ${idx + 1}. ${name}${detail}`);
+        });
+      }
+
+      totalSeatedPeople += tablePeople;
+      lines.push(`  Total en mesa: ${tablePeople} ${tablePeople === 1 ? 'persona' : 'personas'}`, '');
+    });
+
+    lines.push(`Total acomodados: ${totalSeatedPeople} ${totalSeatedPeople === 1 ? 'persona' : 'personas'}`);
+
+    if (includeUnseated) {
+      const unseatedEls = Array.from(document.querySelectorAll('#unseated-guests .guest'));
+      lines.push('', '▪ Por acomodar');
+      if (unseatedEls.length === 0) {
+        lines.push('  (Ninguno)');
+      } else {
+        unseatedEls.forEach((g, idx) => {
+          const name = (g.querySelector('.guest-name')?.textContent || '').trim();
+          const passes = parseInt(g.dataset.passes) || 1;
+          const status = g.dataset.statusLabel || '';
+          let detail = '';
+          if (showPasses) detail += ` (${passes} ${passes === 1 ? 'pase' : 'pases'})`;
+          if (showStatus && status) detail += ` [${status}]`;
+          lines.push(`  ${idx + 1}. ${name}${detail}`);
+        });
+      }
+    }
+
+    return lines.join('\n');
+  }
+
+  function refreshListText() {
+    document.getElementById('list-output').value = buildOrderedTablesListText();
+  }
+
+  function openListModal() {
+    refreshListText();
+    document.getElementById('list-modal').classList.add('open');
+  }
+
+  function closeListModal() {
+    document.getElementById('list-modal').classList.remove('open');
+  }
+
+  async function copyListText() {
+    const textarea = document.getElementById('list-output');
+    const text = textarea.value;
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('Lista copiada al portapapeles.');
+    } catch (_) {
+      textarea.select();
+      document.execCommand('copy');
+      alert('Lista copiada al portapapeles.');
+    }
+  }
+
+  async function shareListText() {
+    const text = document.getElementById('list-output').value;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Lista de Mesas • Carlos & Joselyn',
+          text
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyListText();
   }
 
   function markUnsavedChanges() {
